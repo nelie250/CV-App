@@ -8,6 +8,12 @@ afterEach(() => {
   cleanup();
 });
 
+// jsdom has no layout, so there is nothing to observe.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  disconnect() {}
+};
+
 // jsdom does not implement Blob.text(), which all current browsers have.
 Blob.prototype.text ??= function text() {
   return new Promise((resolve, reject) => {
