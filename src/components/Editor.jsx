@@ -1,9 +1,11 @@
-import { PERSONAL_FIELDS, SECTIONS } from '../cv/schema';
+import { isShownOn, PERSONAL_FIELDS, SECTIONS } from '../cv/schema';
 import Field from './Field';
 import SectionEditor from './SectionEditor';
+import TypePicker from './TypePicker';
 
 const Editor = ({ cv, actions }) => (
-  <form className="editor" aria-label="CV details" onSubmit={(event) => event.preventDefault()}>
+  <form className="editor" aria-label="Your details" onSubmit={(event) => event.preventDefault()}>
+    <TypePicker cv={cv} onChange={actions.set} />
     <details className="panel" open>
       <summary>
         <h2>Personal details</h2>
@@ -19,7 +21,7 @@ const Editor = ({ cv, actions }) => (
         ))}
       </div>
     </details>
-    {SECTIONS.map((section) => (
+    {SECTIONS.filter((section) => isShownOn(cv.type, section)).map((section) => (
       <SectionEditor key={section.id} section={section} entries={cv[section.id]} actions={actions} />
     ))}
   </form>
