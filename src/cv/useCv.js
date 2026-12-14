@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { createEmptyCv, createEntry, normalizeCv } from './model';
 
+// Keeps the app's original name, so CVs saved before it was renamed still load.
 export const STORAGE_KEY = 'cv-app:cv';
 
 const load = () => {
