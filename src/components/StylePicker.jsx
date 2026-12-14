@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ACCENTS, TEMPLATES } from '../cv/schema';
 
-const StylePicker = ({ template, accent, isChoosing, onToggle, onChange }) => {
+const StylePicker = ({ template, accent, typeLabel, isChoosing, onToggle, onChange }) => {
   const toggle = useRef(null);
   const wasChoosing = useRef(isChoosing);
 
@@ -15,7 +15,7 @@ const StylePicker = ({ template, accent, isChoosing, onToggle, onChange }) => {
     <div className="style-picker">
       <div className="design-toggle">
         <button type="button" ref={toggle} aria-expanded={isChoosing} onClick={onToggle}>
-          {isChoosing ? 'Back to CV' : 'Change design'}
+          {isChoosing ? `Back to ${typeLabel}` : 'Change design'}
         </button>
         <span>{TEMPLATES.find(({ id }) => id === template).label}</span>
       </div>
