@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import { TEMPLATES } from '../cv/schema';
 import { hasContent, isEmailValid, joinText, toLines, toList, toUrl } from '../cv/model';
 
 const SmartLink = ({ value }) => {
@@ -45,7 +47,8 @@ const DatedEntry = ({ role, place, item }) => (
   />
 );
 
-const CvSheet = ({ cv }) => {
+// `template` overrides the CV's own design, for the design gallery.
+const CvSheet = ({ cv, template = cv.template }) => {
   const { personal } = cv;
   const experience = cv.experience.filter(hasContent);
   const education = cv.education.filter(hasContent);
@@ -54,11 +57,47 @@ const CvSheet = ({ cv }) => {
   const languages = cv.languages.filter(({ language }) => language.trim());
   const hasContacts = ['email', 'phone', 'location', 'website'].some((key) => personal[key].trim());
 
+  const { order } = TEMPLATES.find(({ id }) => id === template);
+
+  const mainSections = {
+    summary: personal.summary.trim() && (
+      <Section title="Summary">
+        <p className="cv-summary">{personal.summary.trim()}</p>
+      </Section>
+    ),
+    experience: experience.length > 0 && (
+      <Section title="Experience">
+        {experience.map((job) => (
+          <DatedEntry key={job.id} role={job.position} place={job.company} item={job} />
+        ))}
+      </Section>
+    ),
+    education: education.length > 0 && (
+      <Section title="Education">
+        {education.map((course) => (
+          <DatedEntry key={course.id} role={course.degree} place={course.school} item={course} />
+        ))}
+      </Section>
+    ),
+    projects: projects.length > 0 && (
+      <Section title="Projects">
+        {projects.map((project) => (
+          <Entry
+            key={project.id}
+            title={project.name}
+            subtitle={project.link.trim() && <SmartLink value={project.link} />}
+            details={toLines(project.details)}
+          />
+        ))}
+      </Section>
+    ),
+  };
+
   return (
     <div className="sheet-frame">
       <article
         className="sheet"
-        data-template={cv.template}
+        data-template={template}
         style={{ '--cv-accent': cv.accent }}
         aria-label="CV preview"
       >
@@ -76,37 +115,9 @@ const CvSheet = ({ cv }) => {
         </header>
 
         <div className="cv-main">
-          {personal.summary.trim() && (
-            <Section title="Summary">
-              <p className="cv-summary">{personal.summary.trim()}</p>
-            </Section>
-          )}
-          {experience.length > 0 && (
-            <Section title="Experience">
-              {experience.map((job) => (
-                <DatedEntry key={job.id} role={job.position} place={job.company} item={job} />
-              ))}
-            </Section>
-          )}
-          {education.length > 0 && (
-            <Section title="Education">
-              {education.map((course) => (
-                <DatedEntry key={course.id} role={course.degree} place={course.school} item={course} />
-              ))}
-            </Section>
-          )}
-          {projects.length > 0 && (
-            <Section title="Projects">
-              {projects.map((project) => (
-                <Entry
-                  key={project.id}
-                  title={project.name}
-                  subtitle={project.link.trim() && <SmartLink value={project.link} />}
-                  details={toLines(project.details)}
-                />
-              ))}
-            </Section>
-          )}
+          {order.map((id) => (
+            <Fragment key={id}>{mainSections[id]}</Fragment>
+          ))}
         </div>
 
         {(skills.length > 0 || languages.length > 0) && (
@@ -116,7 +127,12 @@ const CvSheet = ({ cv }) => {
                 {skills.map(({ id, group, items }) => (
                   <p key={id} className="cv-skill">
                     {group.trim() && <strong>{group.trim()}: </strong>}
-                    {toList(items).join(', ')}
+                    {toList(items).map((item, index) => (
+                      <Fragment key={index}>
+                        {index > 0 && <span className="cv-comma">, </span>}
+                        <span className="cv-tag">{item}</span>
+                      </Fragment>
+                    ))}
                   </p>
                 ))}
               </Section>
