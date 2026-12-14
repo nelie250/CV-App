@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from '../App';
 import { STORAGE_KEY } from '../cv/useCv';
 
-const preview = () => within(screen.getByRole('article', { name: 'CV preview' }));
+const preview = () => within(screen.getByRole('article', { name: 'Resume preview' }));
 const click = (name) => userEvent.click(screen.getByRole('button', { name }));
 
 beforeEach(() => localStorage.clear());
@@ -12,10 +12,10 @@ beforeEach(() => localStorage.clear());
 describe('App', () => {
   it('updates the preview while typing', async () => {
     render(<App />);
-    expect(screen.getByText('Your CV will appear here')).toBeInTheDocument();
+    expect(screen.getByText('Your resume will appear here')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Full name'), 'Ada Lovelace');
     expect(preview().getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();
-    expect(document.title).toBe('Ada Lovelace - CV');
+    expect(document.title).toBe('Ada Lovelace - Resume');
   });
 
   it('supports several jobs, with reordering, removal and undo', async () => {
@@ -56,7 +56,7 @@ describe('App', () => {
     await click('Load an example');
     expect(preview().getByText('Amina Example')).toBeInTheDocument();
     await click('Clear');
-    expect(screen.getByText('Your CV will appear here')).toBeInTheDocument();
+    expect(screen.getByText('Your resume will appear here')).toBeInTheDocument();
     await click('Undo');
     expect(preview().getByText('Amina Example')).toBeInTheDocument();
   });
@@ -71,13 +71,40 @@ describe('App', () => {
     await click('Change design');
     expect(screen.getByRole('button', { name: /^Classic/ })).toHaveAttribute('aria-pressed', 'true');
     await click(/^Student/);
-    expect(screen.getByRole('article', { name: 'CV preview' })).toHaveAttribute(
+    expect(screen.getByRole('article', { name: 'Resume preview' })).toHaveAttribute(
       'data-template',
       'student',
     );
     expect(sections().slice(0, 3)).toEqual(['Summary', 'Education', 'Projects']);
     expect(screen.queryByRole('button', { name: /^Classic/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Change design' })).toHaveFocus();
+  });
+
+  it('switches between resume and CV without losing entries', async () => {
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'Resume' })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Add a publication' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'CV' }));
+    await click('Add a publication');
+    await userEvent.keyboard('My paper');
+    const sheet = () => within(screen.getByRole('article', { name: 'CV preview' }));
+    expect(sheet().getByRole('heading', { name: 'Publications' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Resume' }));
+    expect(preview().queryByText('My paper')).not.toBeInTheDocument();
+    expect(screen.getByText(/1 entry is hidden, not deleted/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'CV' }));
+    expect(sheet().getByText('My paper')).toBeInTheDocument();
+  });
+
+  it('keeps the document type when clearing', async () => {
+    render(<App />);
+    await userEvent.click(screen.getByRole('radio', { name: 'CV' }));
+    await click('Load an example');
+    await click('Clear');
+    expect(screen.getByText('Your CV will appear here')).toBeInTheDocument();
   });
 
   it('flags a malformed email after leaving the field', async () => {
@@ -91,7 +118,7 @@ describe('App', () => {
 
   it('opens a saved file and reports a bad one', async () => {
     render(<App />);
-    const input = screen.getByLabelText('CV file');
+    const input = screen.getByLabelText('Saved file');
     await userEvent.upload(input, new File(['nope'], 'bad.json', { type: 'application/json' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('not valid JSON');
 
