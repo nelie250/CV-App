@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import CvSheet from './components/CvSheet';
+import DesignGallery from './components/DesignGallery';
 import Editor from './components/Editor';
 import StylePicker from './components/StylePicker';
 import Toolbar from './components/Toolbar';
@@ -10,6 +11,7 @@ import useCv from './cv/useCv';
 const App = () => {
   const { cv, undo, isSaved, actions } = useCv();
   const [view, setView] = useState('edit'); // only matters on narrow screens
+  const [isChoosing, setIsChoosing] = useState(false);
   const [error, setError] = useState(null);
   const isEmpty = isCvEmpty(cv);
   const name = cv.personal.name.trim();
@@ -45,8 +47,26 @@ const App = () => {
             </div>
           ) : (
             <>
-              <StylePicker template={cv.template} accent={cv.accent} onChange={actions.set} />
-              <CvSheet cv={cv} />
+              <StylePicker
+                template={cv.template}
+                accent={cv.accent}
+                isChoosing={isChoosing}
+                onToggle={() => setIsChoosing(!isChoosing)}
+                onChange={actions.set}
+              />
+              {isChoosing && (
+                <DesignGallery
+                  cv={cv}
+                  onChoose={(template) => {
+                    actions.set({ template });
+                    setIsChoosing(false);
+                  }}
+                />
+              )}
+              {/* Stays in the page while choosing, so printing always works. */}
+              <div className={isChoosing ? 'print-only' : undefined}>
+                <CvSheet cv={cv} />
+              </div>
             </>
           )}
         </section>
