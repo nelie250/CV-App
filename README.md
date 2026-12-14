@@ -7,6 +7,7 @@
 - Choose **Resume** or **CV**. Both use the same details, so you type them once:
   - **Resume**: summary, experience, education, projects, skills and languages, with a warning when it goes over about two pages
   - **CV**: the same, plus research, publications, teaching, awards and grants, certifications and references, at any length
+- Date pickers that do not let an end date come before its start date, and a list of the world's main languages, with room to type any other
 - Live A4 preview with an estimated page count
 - Any number of entries in each section, which you can reorder or remove (with undo)
 - Twelve designs and five colours. **Change design** shows your own document in each one
