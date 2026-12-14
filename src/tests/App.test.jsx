@@ -1,0 +1,104 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from '../App';
+import { STORAGE_KEY } from '../cv/useCv';
+
+const preview = () => within(screen.getByRole('article', { name: 'CV preview' }));
+const click = (name) => userEvent.click(screen.getByRole('button', { name }));
+
+beforeEach(() => localStorage.clear());
+
+describe('App', () => {
+  it('updates the preview while typing', async () => {
+    render(<App />);
+    expect(screen.getByText('Your CV will appear here')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Full name'), 'Ada Lovelace');
+    expect(preview().getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();
+    expect(document.title).toBe('Ada Lovelace - CV');
+  });
+
+  it('supports several jobs, with reordering, removal and undo', async () => {
+    render(<App />);
+    await click('Add a job');
+    expect(screen.getByLabelText('Position')).toHaveFocus();
+    await userEvent.keyboard('First');
+    await click('Add a job');
+    await userEvent.keyboard('Second');
+
+    const titles = () =>
+      preview().queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+    expect(titles()).toEqual(['First', 'Second']);
+    await click('Move Second up');
+    expect(titles()).toEqual(['Second', 'First']);
+    await click('Remove Second');
+    expect(titles()).toEqual(['First']);
+    await click('Undo');
+    expect(titles()).toEqual(['Second', 'First']);
+  });
+
+  it('keeps the CV after a reload', async () => {
+    const { unmount } = render(<App />);
+    await userEvent.type(screen.getByLabelText('Full name'), 'Ada');
+    unmount();
+    render(<App />);
+    expect(screen.getByLabelText('Full name')).toHaveValue('Ada');
+  });
+
+  it('starts empty when the saved data is damaged', () => {
+    localStorage.setItem(STORAGE_KEY, '{broken');
+    render(<App />);
+    expect(screen.getByLabelText('Full name')).toHaveValue('');
+  });
+
+  it('loads the example, clears it, and can undo clearing', async () => {
+    render(<App />);
+    await click('Load an example');
+    expect(preview().getByText('Amina Example')).toBeInTheDocument();
+    await click('Clear');
+    expect(screen.getByText('Your CV will appear here')).toBeInTheDocument();
+    await click('Undo');
+    expect(preview().getByText('Amina Example')).toBeInTheDocument();
+  });
+
+  it('switches layout', async () => {
+    render(<App />);
+    await click('Load an example');
+    await userEvent.click(screen.getByRole('radio', { name: 'Sidebar' }));
+    expect(screen.getByRole('article', { name: 'CV preview' })).toHaveAttribute(
+      'data-template',
+      'sidebar',
+    );
+  });
+
+  it('flags a malformed email after leaving the field', async () => {
+    render(<App />);
+    const email = screen.getByLabelText('Email');
+    await userEvent.type(email, 'ada@');
+    expect(email).not.toHaveAttribute('aria-invalid');
+    await userEvent.tab();
+    expect(email).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('opens a saved file and reports a bad one', async () => {
+    render(<App />);
+    const input = screen.getByLabelText('CV file');
+    await userEvent.upload(input, new File(['nope'], 'bad.json', { type: 'application/json' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('not valid JSON');
+
+    const good = JSON.stringify({ personal: { name: 'Grace Hopper' } });
+    await userEvent.upload(input, new File([good], 'cv.json', { type: 'application/json' }));
+    await waitFor(() => expect(screen.getByLabelText('Full name')).toHaveValue('Grace Hopper'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('prints only when there is something to print', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Download PDF' })).toBeDisabled();
+    await click('Load an example');
+    await click('Download PDF');
+    expect(print).toHaveBeenCalledOnce();
+    print.mockRestore();
+  });
+});
