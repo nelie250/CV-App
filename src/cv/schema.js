@@ -1,20 +1,35 @@
 export const LANGUAGE_LEVELS = ['Native', 'Fluent', 'Professional', 'Intermediate', 'Basic'];
 
-const EXPERIENCE_FIRST = ['summary', 'experience', 'education', 'projects'];
-const EDUCATION_FIRST = ['summary', 'education', 'experience', 'projects'];
-const STUDENT_ORDER = ['summary', 'education', 'projects', 'experience'];
+// Both types share the same data. Sections marked `cvOnly` are hidden on a resume.
+export const DOCUMENT_TYPES = [
+  { id: 'resume', label: 'Resume', note: '1 or 2 pages, with only what matters for the job you want.' },
+  {
+    id: 'cv',
+    label: 'CV',
+    note: 'Your full history at any length. Adds research, publications, teaching, awards, certifications and references.',
+  },
+];
 
-// `order` is the order of the main sections. The look of each design is in
-// src/styles/designs.css, under [data-template='<id>'].
+// A resume should not be longer than this.
+export const MAX_RESUME_PAGES = 2;
+
+const CLOSING = ['awards', 'certifications', 'references'];
+const EXPERIENCE_FIRST = ['summary', 'experience', 'education', 'research', 'publications', 'teaching', 'projects', ...CLOSING];
+const ACADEMIC_ORDER = ['summary', 'education', 'research', 'publications', 'teaching', 'experience', 'projects', ...CLOSING];
+const STUDENT_ORDER = ['summary', 'education', 'projects', 'research', 'publications', 'experience', 'teaching', ...CLOSING];
+
+// `order` is the order of the main sections, and `twoColumn` marks designs with
+// skills beside them. The look of each design is in src/styles/designs.css,
+// under [data-template='<id>'].
 export const TEMPLATES = [
   { id: 'classic', label: 'Classic', note: 'Centred serif, suits any job', order: EXPERIENCE_FIRST },
-  { id: 'sidebar', label: 'Sidebar', note: 'Skills in a side column', order: EXPERIENCE_FIRST },
+  { id: 'sidebar', label: 'Sidebar', note: 'Skills in a side column', order: EXPERIENCE_FIRST, twoColumn: true },
   { id: 'plain', label: 'Plain', note: 'Section titles on the left', order: EXPERIENCE_FIRST },
   { id: 'banner', label: 'Banner', note: 'Name on a block of colour', order: EXPERIENCE_FIRST },
-  { id: 'panel', label: 'Panel', note: 'Solid colour column for skills', order: EXPERIENCE_FIRST },
+  { id: 'panel', label: 'Panel', note: 'Solid colour column for skills', order: EXPERIENCE_FIRST, twoColumn: true },
   { id: 'timeline', label: 'Timeline', note: 'Jobs along a dated line', order: EXPERIENCE_FIRST },
   { id: 'student', label: 'Student', note: 'Education and projects first', order: STUDENT_ORDER },
-  { id: 'academic', label: 'Academic', note: 'Education first, dates on the left', order: EDUCATION_FIRST },
+  { id: 'academic', label: 'Academic', note: 'Education first, dates on the left', order: ACADEMIC_ORDER },
   { id: 'elegant', label: 'Elegant', note: 'Light lettering, centred titles', order: EXPERIENCE_FIRST },
   { id: 'bold', label: 'Bold', note: 'Very large name, heavy titles', order: EXPERIENCE_FIRST },
   { id: 'developer', label: 'Developer', note: 'Monospaced, like a code editor', order: EXPERIENCE_FIRST },
@@ -82,6 +97,51 @@ export const SECTIONS = [
     ],
   },
   {
+    id: 'research',
+    title: 'Research',
+    cvOnly: true,
+    addLabel: 'Add research',
+    itemLabel: 'Research',
+    titleField: 'title',
+    fields: [
+      { name: 'title', label: 'Research topic or role' },
+      { name: 'institution', label: 'Institution or lab', half: true },
+      { name: 'location', label: 'Location', half: true },
+      ...DATES,
+      { name: 'details', label: 'What you studied or found', type: 'textarea', hint: BULLETS_HINT },
+    ],
+  },
+  {
+    id: 'publications',
+    title: 'Publications',
+    cvOnly: true,
+    addLabel: 'Add a publication',
+    itemLabel: 'Publication',
+    titleField: 'title',
+    fields: [
+      { name: 'title', label: 'Publication title' },
+      { name: 'authors', label: 'Authors', placeholder: 'In the order they are printed' },
+      { name: 'venue', label: 'Journal, conference or publisher' },
+      { name: 'date', label: 'Year', placeholder: 'e.g. 2024', half: true },
+      { name: 'link', label: 'Link or DOI', placeholder: '10.1234/abcd', half: true },
+    ],
+  },
+  {
+    id: 'teaching',
+    title: 'Teaching',
+    cvOnly: true,
+    addLabel: 'Add teaching',
+    itemLabel: 'Teaching',
+    titleField: 'role',
+    fields: [
+      { name: 'role', label: 'Role or course', placeholder: 'e.g. Teaching assistant, Databases' },
+      { name: 'school', label: 'School', half: true },
+      { name: 'location', label: 'Location', half: true },
+      ...DATES,
+      { name: 'details', label: 'What you taught', type: 'textarea', hint: BULLETS_HINT },
+    ],
+  },
+  {
     id: 'projects',
     title: 'Projects',
     addLabel: 'Add a project',
@@ -115,4 +175,48 @@ export const SECTIONS = [
       { name: 'level', label: 'Level', type: 'select', options: LANGUAGE_LEVELS, half: true },
     ],
   },
+  {
+    id: 'awards',
+    title: 'Awards and grants',
+    cvOnly: true,
+    addLabel: 'Add an award',
+    itemLabel: 'Award',
+    titleField: 'name',
+    fields: [
+      { name: 'name', label: 'Award, grant or scholarship' },
+      { name: 'issuer', label: 'Given by', half: true },
+      { name: 'date', label: 'Date', placeholder: 'e.g. 2024', half: true },
+    ],
+  },
+  {
+    id: 'certifications',
+    title: 'Certifications',
+    cvOnly: true,
+    addLabel: 'Add a certification',
+    itemLabel: 'Certification',
+    titleField: 'name',
+    fields: [
+      { name: 'name', label: 'Certification' },
+      { name: 'issuer', label: 'Issued by', half: true },
+      { name: 'date', label: 'Date', placeholder: 'e.g. Jun 2024', half: true },
+      { name: 'link', label: 'Link to certificate' },
+    ],
+  },
+  {
+    id: 'references',
+    title: 'References',
+    cvOnly: true,
+    addLabel: 'Add a reference',
+    itemLabel: 'Reference',
+    titleField: 'name',
+    fields: [
+      { name: 'name', label: 'Reference name', hint: 'Ask each person before you share their details.' },
+      { name: 'position', label: 'Their position', half: true },
+      { name: 'organisation', label: 'Their organisation', half: true },
+      { name: 'email', label: 'Their email', type: 'email', half: true },
+      { name: 'phone', label: 'Their phone', type: 'tel', half: true },
+    ],
+  },
 ];
+
+export const isShownOn = (type, section) => type === 'cv' || !section.cvOnly;
