@@ -1,0 +1,408 @@
+/* One block per design in TEMPLATES (src/cv/schema.js). Each only overrides the
+   base rules in sheet.css. Set --cv-scale to change the overall text size. */
+
+/* Classic: serif, centred heading, ruled sections */
+[data-template='classic'] {
+  font-family: Cambria, Georgia, 'Times New Roman', serif;
+}
+
+[data-template='classic'] .cv-header {
+  text-align: center;
+}
+
+[data-template='classic'] .cv-contacts {
+  justify-content: center;
+}
+
+[data-template='classic'] .cv-section h2 {
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid var(--cv-accent);
+}
+
+/* Sidebar: skills and languages in a narrow column */
+[data-template='sidebar'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 2.4em;
+  font-family: Calibri, Carlito, 'Segoe UI', system-ui, sans-serif;
+}
+
+[data-template='sidebar']:has(.cv-side) {
+  grid-template-columns: minmax(0, 1fr) 15em;
+}
+
+[data-template='sidebar'] .cv-header {
+  grid-column: 1 / -1;
+  padding-bottom: 1.2em;
+  border-bottom: 0.3em solid var(--cv-accent);
+}
+
+[data-template='sidebar'] .cv-side {
+  margin-top: 1.6em;
+  padding-left: 1.6em;
+  border-left: 1px solid var(--cv-rule);
+}
+
+[data-template='sidebar'] .cv-side .cv-section:first-child {
+  margin-top: 0;
+}
+
+[data-template='sidebar'] .cv-skill strong {
+  display: block;
+}
+
+[data-template='sidebar'] .cv-skill + .cv-skill {
+  margin-top: 0.8em;
+}
+
+[data-template='sidebar'] .cv-languages {
+  display: block;
+}
+
+/* Plain: section titles hang in a left column */
+[data-template='plain'] {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+[data-template='plain'] .cv-header h1 {
+  font-weight: 600;
+}
+
+[data-template='plain'] .cv-section {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  column-gap: 1.5em;
+  margin-top: 1.1em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--cv-rule);
+}
+
+[data-template='plain'] .cv-section h2 {
+  font-size: 1em;
+  line-height: inherit;
+}
+
+/* Banner: name on a block of colour, skills as tags */
+[data-template='banner'] {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+[data-template='banner'] .cv-header {
+  padding: 2em 2.2em;
+  background: var(--cv-accent);
+}
+
+[data-template='banner'] .cv-header :is(h1, p, ul) {
+  color: #fff;
+}
+
+[data-template='banner'] :is(.cv-main, .cv-side) {
+  padding-inline: 2.2em;
+}
+
+:is([data-template='banner'], [data-template='student']) .cv-tag {
+  display: inline-block;
+  margin: 0.15em 0.35em 0.15em 0;
+  padding: 0.1em 0.6em;
+  border: 1px solid var(--cv-rule);
+  border-radius: 0.3em;
+}
+
+:is([data-template='banner'], [data-template='student']) .cv-comma {
+  display: none;
+}
+
+/* Panel: solid colour column on the left */
+[data-template='panel'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 2.4em;
+  font-family: Calibri, Carlito, 'Segoe UI', system-ui, sans-serif;
+}
+
+[data-template='panel']:has(.cv-side) {
+  grid-template-columns: 16em minmax(0, 1fr);
+}
+
+[data-template='panel']:has(.cv-side) :is(.cv-header, .cv-main) {
+  grid-column: 2;
+}
+
+[data-template='panel'] .cv-side {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  padding: 2em 1.6em;
+  background: var(--cv-accent);
+  color: #fff;
+}
+
+[data-template='panel'] .cv-side :is(h2, .cv-languages span) {
+  color: inherit;
+}
+
+[data-template='panel'] .cv-side .cv-section:first-child {
+  margin-top: 0;
+}
+
+[data-template='panel'] .cv-skill strong,
+[data-template='panel'] .cv-languages {
+  display: block;
+}
+
+[data-template='panel'] .cv-skill + .cv-skill {
+  margin-top: 0.8em;
+}
+
+/* Timeline: entries hang on a line, with the date above each title */
+[data-template='timeline'] {
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+}
+
+[data-template='timeline'] .cv-entry {
+  margin: 0 0 0 0.4em;
+  padding: 0 0 1.1em 1.6em;
+  border-left: 2px solid var(--cv-rule);
+}
+
+[data-template='timeline'] .cv-entry:last-child {
+  padding-bottom: 0;
+}
+
+/* The dot floats instead of using position, which would move every entry to the
+   end of the PDF's text and confuse software that reads CVs. */
+[data-template='timeline'] .cv-entry::before {
+  content: '';
+  float: left;
+  margin: 0.35em 0 0 calc(-2em - 1px);
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: var(--cv-accent);
+}
+
+[data-template='timeline'] .cv-entry-head {
+  flex-direction: column-reverse;
+  align-items: start;
+  gap: 0;
+}
+
+[data-template='timeline'] .cv-dates {
+  max-width: none;
+  color: var(--cv-accent);
+}
+
+/* Student: education and projects first, tinted section titles, skills as tags */
+[data-template='student'] {
+  font-family: Verdana, 'DejaVu Sans', system-ui, sans-serif;
+  --cv-scale: 0.9;
+}
+
+[data-template='student'] .cv-header {
+  padding-left: 1.4em;
+  border-left: 0.5em solid var(--cv-accent);
+}
+
+[data-template='student'] .cv-section h2 {
+  padding: 0.3em 0.7em;
+  background: color-mix(in srgb, var(--cv-accent) 12%, #fff);
+}
+
+[data-template='student'] .cv-section > div {
+  padding-inline: 0.8em;
+}
+
+/* Academic: formal serif, dates in their own column */
+[data-template='academic'] {
+  font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
+  --cv-scale: 1.08;
+}
+
+[data-template='academic'] .cv-header {
+  padding-bottom: 0.9em;
+  border-bottom: 1px solid var(--cv-text);
+}
+
+[data-template='academic'] :is(.cv-header h1, .cv-section h2) {
+  font-weight: 400;
+}
+
+[data-template='academic'] .cv-section h2 {
+  font-size: 1.35em;
+}
+
+/* The heading row reaches back into the entry's padding to place the dates.
+   A grid would be simpler, but Chrome then splits entries across pages badly. */
+[data-template='academic'] .cv-entry {
+  padding-left: 10em;
+}
+
+[data-template='academic'] .cv-entry-head {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  margin-left: -10em;
+}
+
+[data-template='academic'] .cv-entry h3 {
+  flex: 0 0 calc(100% - 10em);
+  font-size: 1em;
+}
+
+[data-template='academic'] .cv-dates {
+  flex: 0 0 8.5em;
+  max-width: none;
+}
+
+[data-template='academic'] .cv-subtitle {
+  font-style: italic;
+}
+
+[data-template='academic'] .cv-section:has(.cv-summary, .cv-skill, .cv-languages) > div {
+  padding-left: 10em;
+}
+
+/* Elegant: light lettering, centred titles between fine rules */
+[data-template='elegant'] {
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
+}
+
+[data-template='elegant'] .cv-header {
+  text-align: center;
+}
+
+[data-template='elegant'] .cv-header h1 {
+  font-size: 3.2em;
+  font-weight: 400;
+}
+
+[data-template='elegant'] .cv-headline {
+  font-style: italic;
+}
+
+[data-template='elegant'] :is(.cv-contacts, .cv-languages) {
+  justify-content: center;
+}
+
+[data-template='elegant'] .cv-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 0.7em;
+  font-size: 1.3em;
+  font-style: italic;
+  font-weight: 400;
+}
+
+[data-template='elegant'] .cv-section h2::before,
+[data-template='elegant'] .cv-section h2::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--cv-rule);
+}
+
+[data-template='elegant'] :is(.cv-summary, .cv-skill) {
+  text-align: center;
+}
+
+/* Bold: oversized name and heavy titles */
+[data-template='bold'] {
+  font-family: 'Arial Black', 'Segoe UI Black', Arial, sans-serif;
+}
+
+[data-template='bold'] :is(p, ul, .cv-dates) {
+  font-family: Arial, 'Liberation Sans', sans-serif;
+}
+
+[data-template='bold'] .cv-header h1 {
+  font-size: 4.6em;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+[data-template='bold'] .cv-headline {
+  margin-top: 0.6em;
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+[data-template='bold'] .cv-section {
+  padding-top: 0.6em;
+  border-top: 0.4em solid var(--cv-accent);
+}
+
+[data-template='bold'] .cv-section h2 {
+  font-size: 1.5em;
+  font-weight: 900;
+  color: var(--cv-text);
+}
+
+/* Developer: monospaced, with dashed rules */
+[data-template='developer'] {
+  font-family: Consolas, 'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace;
+  --cv-scale: 0.97;
+}
+
+[data-template='developer'] .cv-header {
+  padding: 1.3em 1.5em;
+  border: 1px solid var(--cv-accent);
+  border-radius: 0.4em;
+}
+
+[data-template='developer'] .cv-header h1 {
+  font-size: 2.1em;
+}
+
+[data-template='developer'] .cv-section h2 {
+  padding-bottom: 0.25em;
+  border-bottom: 1px dashed var(--cv-accent);
+}
+
+[data-template='developer'] .cv-entry ul {
+  list-style: '- ';
+}
+
+[data-template='developer'] .cv-skill strong {
+  color: var(--cv-accent);
+}
+
+/* Compact: small type and tight spacing */
+[data-template='compact'] {
+  font-family: Arial, 'Liberation Sans', sans-serif;
+  line-height: 1.32;
+  --cv-scale: 0.86;
+}
+
+[data-template='compact'] .cv-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1em;
+}
+
+[data-template='compact'] .cv-header h1 {
+  font-size: 2.1em;
+}
+
+[data-template='compact'] .cv-contacts {
+  flex-basis: 100%;
+  margin-top: 0.4em;
+}
+
+[data-template='compact'] .cv-section {
+  margin-top: 1em;
+}
+
+[data-template='compact'] .cv-section h2 {
+  margin-bottom: 0.35em;
+  border-bottom: 1px solid var(--cv-rule);
+}
+
+[data-template='compact'] .cv-entry + .cv-entry {
+  margin-top: 0.6em;
+}
+
+[data-template='compact'] .cv-entry ul {
+  margin-top: 0.1em;
+}
