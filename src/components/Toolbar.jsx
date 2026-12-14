@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import { createEmptyCv, parseCvFile } from '../cv/model';
 
-const fileNameFor = (name) => {
+const fileNameFor = ({ personal: { name }, type }) => {
   const slug = name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-  return `${slug || 'my'}-cv.json`;
+  return `${slug || 'my'}-${type}.json`;
 };
 
 const Toolbar = ({ cv, isEmpty, isSaved, actions, onError }) => {
@@ -14,7 +14,7 @@ const Toolbar = ({ cv, isEmpty, isSaved, actions, onError }) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = fileNameFor(cv.personal.name);
+    link.download = fileNameFor(cv);
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -24,7 +24,7 @@ const Toolbar = ({ cv, isEmpty, isSaved, actions, onError }) => {
     const [file] = input.files;
     if (!file) return;
     try {
-      actions.replace(parseCvFile(await file.text()), 'CV opened from file.');
+      actions.replace(parseCvFile(await file.text()), 'File opened.');
       onError(null);
     } catch (error) {
       onError(error.message);
@@ -34,7 +34,8 @@ const Toolbar = ({ cv, isEmpty, isSaved, actions, onError }) => {
 
   return (
     <header className="toolbar">
-      <h1>CV App</h1>
+      <h1>CareerDoc</h1>
+      <p className="tagline">Resume &amp; CV Builder</p>
       <p className="save-state" role="status">
         {isSaved
           ? 'Saved in this browser'
@@ -44,7 +45,7 @@ const Toolbar = ({ cv, isEmpty, isSaved, actions, onError }) => {
         <button
           type="button"
           disabled={isEmpty}
-          onClick={() => actions.replace(createEmptyCv(), 'CV cleared.')}
+          onClick={() => actions.replace(createEmptyCv(cv.type), 'Everything cleared.')}
         >
           Clear
         </button>
@@ -54,7 +55,7 @@ const Toolbar = ({ cv, isEmpty, isSaved, actions, onError }) => {
           type="file"
           accept=".json,application/json"
           hidden
-          aria-label="CV file"
+          aria-label="Saved file"
           onChange={openCopy}
         />
         <button type="button" disabled={isEmpty} onClick={saveCopy}>Save a copy</button>
