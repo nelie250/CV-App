@@ -1,15 +1,18 @@
-# CV App
+# CareerDoc
 
-Write a CV in your browser, see it as you type, and save it as a PDF. Built with React and Vite. There is no server: your CV stays in your own browser.
+**Resume & CV Builder.** Write a resume or CV in your browser, see it as you type, and save it as a PDF. Built with React and Vite. There is no server: your details stay in your own browser.
 
 ## Features
 
-- Live A4 preview
-- Any number of jobs, schools, projects, skill groups and languages, which you can reorder or remove (with undo)
-- Twelve designs and five colours. **Change design** shows your own CV in each one
+- Choose **Resume** or **CV**. Both use the same details, so you type them once:
+  - **Resume**: summary, experience, education, projects, skills and languages, with a warning when it goes over about two pages
+  - **CV**: the same, plus research, publications, teaching, awards and grants, certifications and references, at any length
+- Live A4 preview with an estimated page count
+- Any number of entries in each section, which you can reorder or remove (with undo)
+- Twelve designs and five colours. **Change design** shows your own document in each one
 - Automatic saving in the browser
 - **Download PDF** opens the print dialog. Choose "Save as PDF" there, and turn off "Headers and footers" if they appear
-- **Save a copy** and **Open a copy** move a CV between browsers or devices as a JSON file
+- **Save a copy** and **Open a copy** move your details between browsers or devices as a JSON file
 
 ## Run it
 
@@ -28,10 +31,10 @@ npm run dev
 
 ## Code layout
 
-- `src/cv/schema.js`: sections, fields, layouts and colours. The editor is generated from this file
+- `src/cv/schema.js`: document types, sections, fields, designs and colours. The editor is generated from this file
 - `src/cv/model.js`: cleaning, validating and formatting CV data
 - `src/cv/useCv.js`: state, undo and saving
 - `src/components/`: the editor, toolbar and CV sheet
 - `src/styles/`: `app.css` (interface), `sheet.css` (the CV), `designs.css` (the twelve designs), `print.css` (PDF output)
 
-To add a field, add it to `schema.js`, then show it in `src/components/CvSheet.jsx`. To add a design, add it to `TEMPLATES` in `schema.js`, then style it in `designs.css`.
+To add a field, add it to `schema.js`, then show it in `src/components/CvSheet.jsx`. To show a section only on a CV, give it `cvOnly: true`. To add a design, add it to `TEMPLATES` in `schema.js`, then style it in `designs.css`.
