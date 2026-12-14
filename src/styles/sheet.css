@@ -101,6 +101,10 @@
 
 .cv-subtitle {
   color: var(--cv-muted);
+}
+
+/* Not on the last line, which would glue short entries to the next one. */
+.cv-subtitle:not(:last-child) {
   break-after: avoid;
 }
 
