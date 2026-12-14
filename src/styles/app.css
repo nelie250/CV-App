@@ -264,6 +264,7 @@ button:disabled {
 }
 
 .panel-body {
+  container-type: inline-size;
   padding: 0.25rem 1.25rem 1.25rem;
 }
 
@@ -308,7 +309,8 @@ button:disabled {
   grid-column: span 1;
 }
 
-.field label {
+.field label,
+.field-label {
   display: block;
   margin-bottom: 0.2rem;
   font-size: 0.85rem;
@@ -324,6 +326,37 @@ button:disabled {
   border: 1px solid var(--field-line);
   border-radius: 6px;
   background: var(--field);
+}
+
+.field-other {
+  margin-top: 0.4rem;
+}
+
+.date-selects {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.date-selects select {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0.3rem 0.1rem;
+}
+
+/* Room for "September". */
+.date-selects select + select {
+  flex-grow: 1.4;
+}
+
+.field select:disabled {
+  opacity: 0.55;
+}
+
+/* Two dates side by side would cut off the years. */
+@container (max-width: 26rem) {
+  .field-date {
+    grid-column: 1 / -1;
+  }
 }
 
 .field textarea {
