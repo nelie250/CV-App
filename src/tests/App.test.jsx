@@ -61,14 +61,23 @@ describe('App', () => {
     expect(preview().getByText('Amina Example')).toBeInTheDocument();
   });
 
-  it('switches layout', async () => {
+  it('switches design from the gallery', async () => {
     render(<App />);
     await click('Load an example');
-    await userEvent.click(screen.getByRole('radio', { name: 'Sidebar' }));
+    const sections = () =>
+      preview().getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
+    expect(sections().slice(0, 3)).toEqual(['Summary', 'Experience', 'Education']);
+
+    await click('Change design');
+    expect(screen.getByRole('button', { name: /^Classic/ })).toHaveAttribute('aria-pressed', 'true');
+    await click(/^Student/);
     expect(screen.getByRole('article', { name: 'CV preview' })).toHaveAttribute(
       'data-template',
-      'sidebar',
+      'student',
     );
+    expect(sections().slice(0, 3)).toEqual(['Summary', 'Education', 'Projects']);
+    expect(screen.queryByRole('button', { name: /^Classic/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change design' })).toHaveFocus();
   });
 
   it('flags a malformed email after leaving the field', async () => {
