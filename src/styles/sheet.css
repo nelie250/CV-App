@@ -1,0 +1,210 @@
+/* The CV itself. The sheet is an A4 page at any width: its base font size is a
+   share of the frame width (10pt on a 210mm page) and everything else is in em,
+   so line breaks on screen match the PDF. */
+.sheet-frame {
+  container-type: inline-size;
+  max-width: 210mm;
+  margin: 0 auto;
+}
+
+.sheet {
+  --cv-text: #20252a;
+  --cv-muted: #545d66;
+  --cv-rule: #c9cfd5;
+
+  min-height: 141.43cqw;
+  padding: 6.667cqw;
+  background: #fff;
+  color: var(--cv-text);
+  color-scheme: light;
+  font-size: 1.68cqw;
+  line-height: 1.45;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  overflow-wrap: anywhere;
+}
+
+/* Zero specificity, so every rule below can override it. */
+:where(.sheet) :where(h1, h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+.sheet a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sheet a:hover {
+  text-decoration: underline;
+}
+
+.cv-header h1 {
+  font-size: 2.5em;
+  line-height: 1.1;
+  color: var(--cv-accent);
+}
+
+.cv-headline {
+  margin-top: 0.3em;
+  font-size: 1.2em;
+}
+
+.cv-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 1.4em;
+  margin-top: 0.7em;
+  list-style: none;
+  color: var(--cv-muted);
+}
+
+.cv-section {
+  margin-top: 1.6em;
+}
+
+.cv-section h2 {
+  margin-bottom: 0.55em;
+  font-size: 1.15em;
+  line-height: 1.3;
+  color: var(--cv-accent);
+  break-after: avoid;
+}
+
+.cv-summary {
+  white-space: pre-line;
+}
+
+.cv-entry + .cv-entry {
+  margin-top: 1em;
+}
+
+.cv-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5em;
+  break-after: avoid;
+}
+
+.cv-entry h3 {
+  min-width: 0;
+  font-size: 1.05em;
+}
+
+.cv-dates {
+  flex: none;
+  max-width: 50%;
+  color: var(--cv-muted);
+}
+
+.cv-subtitle {
+  color: var(--cv-muted);
+  break-after: avoid;
+}
+
+.cv-entry ul {
+  margin-top: 0.3em;
+  padding-left: 1.2em;
+}
+
+.cv-entry li {
+  padding-left: 0.2em;
+  break-inside: avoid;
+}
+
+.cv-skill + .cv-skill {
+  margin-top: 0.3em;
+}
+
+.cv-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 1.4em;
+  list-style: none;
+}
+
+.cv-languages span {
+  color: var(--cv-muted);
+}
+
+/* Classic: serif, centred heading, ruled sections */
+[data-template='classic'] {
+  font-family: Cambria, Georgia, 'Times New Roman', serif;
+}
+
+[data-template='classic'] .cv-header {
+  text-align: center;
+}
+
+[data-template='classic'] .cv-contacts {
+  justify-content: center;
+}
+
+[data-template='classic'] .cv-section h2 {
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid var(--cv-accent);
+}
+
+/* Sidebar: skills and languages in a narrow column */
+[data-template='sidebar'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 2.4em;
+  font-family: Calibri, Carlito, 'Segoe UI', system-ui, sans-serif;
+}
+
+[data-template='sidebar']:has(.cv-side) {
+  grid-template-columns: minmax(0, 1fr) 15em;
+}
+
+[data-template='sidebar'] .cv-header {
+  grid-column: 1 / -1;
+  padding-bottom: 1.2em;
+  border-bottom: 0.3em solid var(--cv-accent);
+}
+
+[data-template='sidebar'] .cv-side {
+  margin-top: 1.6em;
+  padding-left: 1.6em;
+  border-left: 1px solid var(--cv-rule);
+}
+
+[data-template='sidebar'] .cv-side .cv-section:first-child {
+  margin-top: 0;
+}
+
+[data-template='sidebar'] .cv-skill strong {
+  display: block;
+}
+
+[data-template='sidebar'] .cv-skill + .cv-skill {
+  margin-top: 0.8em;
+}
+
+[data-template='sidebar'] .cv-languages {
+  display: block;
+}
+
+/* Plain: section titles hang in a left column */
+[data-template='plain'] {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+[data-template='plain'] .cv-header h1 {
+  font-weight: 600;
+}
+
+[data-template='plain'] .cv-section {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  column-gap: 1.5em;
+  margin-top: 1.1em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--cv-rule);
+}
+
+[data-template='plain'] .cv-section h2 {
+  font-size: 1em;
+  line-height: inherit;
+}
