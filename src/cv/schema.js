@@ -1,9 +1,24 @@
 export const LANGUAGE_LEVELS = ['Native', 'Fluent', 'Professional', 'Intermediate', 'Basic'];
 
+const EXPERIENCE_FIRST = ['summary', 'experience', 'education', 'projects'];
+const EDUCATION_FIRST = ['summary', 'education', 'experience', 'projects'];
+const STUDENT_ORDER = ['summary', 'education', 'projects', 'experience'];
+
+// `order` is the order of the main sections. The look of each design is in
+// src/styles/designs.css, under [data-template='<id>'].
 export const TEMPLATES = [
-  { id: 'classic', label: 'Classic' },
-  { id: 'sidebar', label: 'Sidebar' },
-  { id: 'plain', label: 'Plain' },
+  { id: 'classic', label: 'Classic', note: 'Centred serif, suits any job', order: EXPERIENCE_FIRST },
+  { id: 'sidebar', label: 'Sidebar', note: 'Skills in a side column', order: EXPERIENCE_FIRST },
+  { id: 'plain', label: 'Plain', note: 'Section titles on the left', order: EXPERIENCE_FIRST },
+  { id: 'banner', label: 'Banner', note: 'Name on a block of colour', order: EXPERIENCE_FIRST },
+  { id: 'panel', label: 'Panel', note: 'Solid colour column for skills', order: EXPERIENCE_FIRST },
+  { id: 'timeline', label: 'Timeline', note: 'Jobs along a dated line', order: EXPERIENCE_FIRST },
+  { id: 'student', label: 'Student', note: 'Education and projects first', order: STUDENT_ORDER },
+  { id: 'academic', label: 'Academic', note: 'Education first, dates on the left', order: EDUCATION_FIRST },
+  { id: 'elegant', label: 'Elegant', note: 'Light lettering, centred titles', order: EXPERIENCE_FIRST },
+  { id: 'bold', label: 'Bold', note: 'Very large name, heavy titles', order: EXPERIENCE_FIRST },
+  { id: 'developer', label: 'Developer', note: 'Monospaced, like a code editor', order: EXPERIENCE_FIRST },
+  { id: 'compact', label: 'Compact', note: 'Small text, fits more on a page', order: EXPERIENCE_FIRST },
 ];
 
 export const ACCENTS = [
