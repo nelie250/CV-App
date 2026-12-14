@@ -107,6 +107,59 @@ describe('App', () => {
     expect(screen.getByText('Your CV will appear here')).toBeInTheDocument();
   });
 
+  it('does not offer end dates before the start date', async () => {
+    render(<App />);
+    await click('Add a job');
+    await userEvent.keyboard('Baker');
+    const select = (label, option) =>
+      userEvent.selectOptions(screen.getByLabelText(label), option);
+    expect(screen.getByLabelText('Start month')).toBeDisabled();
+    await select('Start year', '2020');
+    await select('Start month', 'March');
+
+    const endYear = within(screen.getByLabelText('End year'));
+    expect(endYear.queryByRole('option', { name: '2019' })).not.toBeInTheDocument();
+    await select('End year', '2020');
+    const endMonth = within(screen.getByLabelText('End month'));
+    expect(endMonth.getByRole('option', { name: 'February' })).toBeDisabled();
+    expect(endMonth.getByRole('option', { name: 'March' })).toBeEnabled();
+    await select('End month', 'April');
+    expect(preview().getByText('Mar 2020 – Apr 2020')).toBeInTheDocument();
+
+    // Moving the start past the end keeps the end, but says it is wrong.
+    await select('Start year', '2021');
+    expect(screen.getByText(/before the start date/)).toBeInTheDocument();
+    await select('End year', 'Present');
+    expect(screen.queryByText(/before the start date/)).not.toBeInTheDocument();
+    expect(preview().getByText('Mar 2021 – Present')).toBeInTheDocument();
+  });
+
+  it('keeps a date typed in an older version until it is replaced', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ experience: [{ position: 'Baker', start: 'Summer 2021' }] }),
+    );
+    render(<App />);
+    expect(preview().getByText('Summer 2021')).toBeInTheDocument();
+    expect(screen.getByText(/Now shows “Summer 2021”/)).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Start year'), '2021');
+    expect(preview().getByText('2021')).toBeInTheDocument();
+  });
+
+  it('offers a list of languages and accepts others', async () => {
+    const { unmount } = render(<App />);
+    await click('Add a language');
+    await userEvent.selectOptions(screen.getByLabelText('Language'), 'Kinyarwanda');
+    expect(preview().getByText('Kinyarwanda')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Language'), 'Other language…');
+    expect(screen.getByLabelText('Other language')).toHaveFocus();
+    await userEvent.keyboard('Esperanto');
+    expect(preview().getByText('Esperanto')).toBeInTheDocument();
+    unmount();
+    render(<App />);
+    expect(screen.getByLabelText('Other language')).toHaveValue('Esperanto');
+  });
+
   it('flags a malformed email after leaving the field', async () => {
     render(<App />);
     const email = screen.getByLabelText('Email');
