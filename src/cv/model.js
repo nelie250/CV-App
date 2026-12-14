@@ -1,4 +1,11 @@
-import { ACCENTS, PERSONAL_FIELDS, SECTIONS, TEMPLATES } from './schema';
+import {
+  ACCENTS,
+  DOCUMENT_TYPES,
+  isShownOn,
+  PERSONAL_FIELDS,
+  SECTIONS,
+  TEMPLATES,
+} from './schema';
 
 const text = (value) => (typeof value === 'string' ? value : '');
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -17,6 +24,7 @@ export const createEntry = (sectionId, values = {}) => {
 export const normalizeCv = (raw) => {
   const source = isObject(raw) ? raw : {};
   const cv = {
+    type: DOCUMENT_TYPES.some(({ id }) => id === source.type) ? source.type : DOCUMENT_TYPES[0].id,
     template: TEMPLATES.some(({ id }) => id === source.template) ? source.template : TEMPLATES[0].id,
     accent: ACCENTS.some(({ value }) => value === source.accent) ? source.accent : ACCENTS[0].value,
     personal: pickFields(PERSONAL_FIELDS, source.personal),
@@ -28,7 +36,7 @@ export const normalizeCv = (raw) => {
   return cv;
 };
 
-export const createEmptyCv = () => normalizeCv({});
+export const createEmptyCv = (type) => normalizeCv({ type });
 
 export const parseCvFile = (contents) => {
   let raw;
@@ -38,7 +46,7 @@ export const parseCvFile = (contents) => {
     throw new Error('That file is not valid JSON. Choose a file saved with "Save a copy".');
   }
   if (!isObject(raw) || !isObject(raw.personal)) {
-    throw new Error('That file does not contain a CV. Choose a file saved with "Save a copy".');
+    throw new Error('That file does not contain a resume or CV. Choose a file saved with "Save a copy".');
   }
   return normalizeCv(raw);
 };
@@ -48,6 +56,12 @@ export const hasContent = (entry) =>
 
 export const isCvEmpty = (cv) =>
   !hasContent(cv.personal) && SECTIONS.every(({ id }) => !cv[id].some(hasContent));
+
+// How many filled-in entries the current document type leaves out.
+export const countHiddenEntries = (cv) =>
+  SECTIONS.filter((section) => !isShownOn(cv.type, section))
+    .flatMap(({ id }) => cv[id])
+    .filter(hasContent).length;
 
 export const toLines = (value) =>
   value
@@ -70,6 +84,8 @@ export const isEmailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.t
 export const toUrl = (value) => {
   const trimmed = value.trim();
   if (!trimmed || /\s/.test(trimmed)) return null;
+  const doi = trimmed.match(/^(?:doi:)?(10\.\d{4,9}\/.+)$/i);
+  if (doi) return `https://doi.org/${encodeURI(doi[1])}`;
   try {
     const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
     return url.hostname.includes('.') ? url.href : null;
