@@ -14,6 +14,7 @@
   .editor,
   .style-picker,
   .gallery,
+  .page-count,
   .empty,
   .notices {
     display: none !important;
