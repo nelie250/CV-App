@@ -1,76 +1,72 @@
-import { useState } from 'react';
-import Form from './components/Form';
+import { useEffect, useState } from 'react';
+import CvSheet from './components/CvSheet';
+import Editor from './components/Editor';
+import StylePicker from './components/StylePicker';
+import Toolbar from './components/Toolbar';
+import { isCvEmpty } from './cv/model';
+import { createSampleCv } from './cv/sample';
+import useCv from './cv/useCv';
 
 const App = () => {
-  
-  const [generalInfo, setGeneralInfo] = useState({});
-  const [educationInfo, setEducationInfo] = useState({});
-  const [experienceInfo, setExperienceInfo] = useState({});
+  const { cv, undo, isSaved, actions } = useCv();
+  const [view, setView] = useState('edit'); // only matters on narrow screens
+  const [error, setError] = useState(null);
+  const isEmpty = isCvEmpty(cv);
+  const name = cv.personal.name.trim();
 
-  const generalFields = [
-    { name: 'name', placeholder: 'Full Name' },
-    { name: 'email', placeholder: 'Email' },
-    { name: 'phone', placeholder: 'Phone Number' },
-  ];
-
-  const educationFields = [
-    { name: 'schoolName', placeholder: 'School Name' },
-    { name: 'titleOfStudy', placeholder: 'Title of Study' },
-    { name: 'studyDates', placeholder: 'Study Dates' },
-  ];
-
-  const experienceFields = [
-    { name: 'companyName', placeholder: 'Company Name' },
-    { name: 'positionTitle', placeholder: 'Position Title' },
-    { name: 'responsibilities', placeholder: 'Responsibilities' },
-    { name: 'workDates', placeholder: 'Work Dates' },
-  ];
+  // Browsers suggest the page title as the PDF file name.
+  useEffect(() => {
+    document.title = name ? `${name} - CV` : 'CV App';
+  }, [name]);
 
   return (
-    <div className="app">
-      <div>
-        <h1 id='logo'>CV App</h1>
-      <div className='cvForm'>
-        <Form
-          title="General Information"
-          fields={generalFields}
-          initialData={generalInfo}
-          onSubmit={setGeneralInfo}
-        />
-        <Form
-          title="Education"
-          fields={educationFields}
-          initialData={educationInfo}
-          onSubmit={setEducationInfo}
-        />
-        <Form
-          title="Practical Experience"
-          fields={experienceFields}
-          initialData={experienceInfo}
-          onSubmit={setExperienceInfo}
-        />
+    <div className="app" data-view={view}>
+      <Toolbar cv={cv} isEmpty={isEmpty} isSaved={isSaved} actions={actions} onError={setError} />
+
+      <div className="view-switch">
+        <button type="button" aria-pressed={view === 'edit'} onClick={() => setView('edit')}>
+          Edit
+        </button>
+        <button type="button" aria-pressed={view === 'preview'} onClick={() => setView('preview')}>
+          Preview
+        </button>
       </div>
 
-      </div>
-      
-      
-      <div className="preview">
-        <h2>Preview of Your CV</h2>
-        <h3>General Information</h3>
-        <p>Name: {generalInfo.name}</p>
-        <p>Email: {generalInfo.email}</p>
-        <p>Phone: {generalInfo.phone}</p>
+      <main className="workspace">
+        <Editor cv={cv} actions={actions} />
+        <section className="preview" aria-label="Preview">
+          {isEmpty ? (
+            <div className="empty">
+              <h2>Your CV will appear here</h2>
+              <p>Fill in the form and this page updates as you type, or start from an example and edit it.</p>
+              <button type="button" onClick={() => actions.replace(createSampleCv(), 'Example loaded.')}>
+                Load an example
+              </button>
+            </div>
+          ) : (
+            <>
+              <StylePicker template={cv.template} accent={cv.accent} onChange={actions.set} />
+              <CvSheet cv={cv} />
+            </>
+          )}
+        </section>
+      </main>
 
-        <h3>Education</h3>
-        <p>School: {educationInfo.schoolName}</p>
-        <p>Title of Study: {educationInfo.titleOfStudy}</p>
-        <p>Study Dates: {educationInfo.studyDates}</p>
-
-        <h3>Practical Experience</h3>
-        <p>Company: {experienceInfo.companyName}</p>
-        <p>Position: {experienceInfo.positionTitle}</p>
-        <p>Responsibilities: {experienceInfo.responsibilities}</p>
-        <p>Work Dates: {experienceInfo.workDates}</p>
+      <div className="notices">
+        {error && (
+          <div className="notice" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => setError(null)}>Dismiss</button>
+          </div>
+        )}
+        <div role="status">
+          {undo && (
+            <div className="notice">
+              <span>{undo.message}</span>
+              <button type="button" onClick={actions.undo}>Undo</button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
