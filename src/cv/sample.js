@@ -1,7 +1,8 @@
 import { normalizeCv } from './model';
 
-export const createSampleCv = () =>
+export const createSampleCv = (type) =>
   normalizeCv({
+    type,
     personal: {
       name: 'Amina Example',
       headline: 'Front-end developer',
@@ -42,6 +43,35 @@ export const createSampleCv = () =>
         details: 'Final project: an offline-first attendance app',
       },
     ],
+    research: [
+      {
+        title: 'Offline tools for rural schools',
+        institution: 'Example University',
+        location: 'Kigali',
+        start: 'Jan 2023',
+        end: 'Dec 2023',
+        details:
+          'Interviewed 18 teachers about recording attendance without internet\nBuilt and tested a prototype in three schools',
+      },
+    ],
+    publications: [
+      {
+        title: 'Recording attendance without a connection: a study of three schools',
+        authors: 'A. Example, B. Sample',
+        venue: 'Journal of Example Studies, 4(2)',
+        date: '2024',
+        link: 'example.com/attendance-study',
+      },
+    ],
+    teaching: [
+      {
+        role: 'Teaching assistant, Introduction to Programming',
+        school: 'Example University',
+        start: 'Sep 2022',
+        end: 'Jun 2023',
+        details: 'Ran two weekly lab sessions for 35 first-year students',
+      },
+    ],
     projects: [
       {
         name: 'Bus Times',
@@ -57,5 +87,18 @@ export const createSampleCv = () =>
       { language: 'Kinyarwanda', level: 'Native' },
       { language: 'English', level: 'Fluent' },
       { language: 'French', level: 'Intermediate' },
+    ],
+    awards: [{ name: 'Best final-year project', issuer: 'Example University', date: '2024' }],
+    certifications: [
+      { name: 'Web Accessibility Basics', issuer: 'Sample Institute', date: 'May 2023' },
+    ],
+    references: [
+      {
+        name: 'Dr Brian Sample',
+        position: 'Senior lecturer',
+        organisation: 'Example University',
+        email: 'brian@example.com',
+        phone: '+00 000 000 001',
+      },
     ],
   });
