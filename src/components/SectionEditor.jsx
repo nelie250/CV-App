@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import DateField from './DateField';
 import Field from './Field';
 
 const SectionEditor = ({ section, entries, actions }) => {
@@ -57,15 +58,22 @@ const SectionEditor = ({ section, entries, actions }) => {
                 </button>
               </div>
               <div className="fields">
-                {fields.map((field, fieldIndex) => (
-                  <Field
-                    key={field.name}
-                    field={field}
-                    value={entry[field.name]}
-                    autoFocus={fieldIndex === 0 && entry.id === addedId}
-                    onChange={(values) => actions.update(id, entry.id, values)}
-                  />
-                ))}
+                {fields.map((field, fieldIndex) => {
+                  const shared = {
+                    field,
+                    value: entry[field.name],
+                    onChange: (values) => actions.update(id, entry.id, values),
+                  };
+                  return field.type === 'date' ? (
+                    <DateField key={field.name} {...shared} startValue={entry[field.after]} />
+                  ) : (
+                    <Field
+                      key={field.name}
+                      {...shared}
+                      autoFocus={fieldIndex === 0 && entry.id === addedId}
+                    />
+                  );
+                })}
               </div>
             </fieldset>
           );
