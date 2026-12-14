@@ -1,3 +1,5 @@
+import { LANGUAGES } from './languages';
+
 export const LANGUAGE_LEVELS = ['Native', 'Fluent', 'Professional', 'Intermediate', 'Basic'];
 
 // Both types share the same data. Sections marked `cvOnly` are hidden on a resume.
@@ -59,9 +61,11 @@ export const PERSONAL_FIELDS = [
   },
 ];
 
+// `after` names the field this date may not come before. End dates reach further
+// ahead, for courses that finish in a few years.
 const DATES = [
-  { name: 'start', label: 'Start', placeholder: 'e.g. Jan 2023', half: true },
-  { name: 'end', label: 'End', placeholder: 'e.g. Present', half: true },
+  { name: 'start', label: 'Start', type: 'date', half: true },
+  { name: 'end', label: 'End', type: 'date', after: 'start', allowPresent: true, yearsAhead: 8, half: true },
 ];
 
 const BULLETS_HINT = 'Write one point per line. Each line becomes a bullet.';
@@ -122,7 +126,7 @@ export const SECTIONS = [
       { name: 'title', label: 'Publication title' },
       { name: 'authors', label: 'Authors', placeholder: 'In the order they are printed' },
       { name: 'venue', label: 'Journal, conference or publisher' },
-      { name: 'date', label: 'Year', placeholder: 'e.g. 2024', half: true },
+      { name: 'date', label: 'Published', type: 'date', yearOnly: true, half: true },
       { name: 'link', label: 'Link or DOI', placeholder: '10.1234/abcd', half: true },
     ],
   },
@@ -171,8 +175,16 @@ export const SECTIONS = [
     itemLabel: 'Language',
     titleField: 'language',
     fields: [
-      { name: 'language', label: 'Language', half: true },
-      { name: 'level', label: 'Level', type: 'select', options: LANGUAGE_LEVELS, half: true },
+      {
+        name: 'language',
+        label: 'Language',
+        type: 'select',
+        options: LANGUAGES,
+        emptyLabel: 'Choose a language',
+        otherLabel: 'Other language',
+        half: true,
+      },
+      { name: 'level', label: 'Level', type: 'select', options: LANGUAGE_LEVELS, emptyLabel: 'Not shown', half: true },
     ],
   },
   {
@@ -185,7 +197,7 @@ export const SECTIONS = [
     fields: [
       { name: 'name', label: 'Award, grant or scholarship' },
       { name: 'issuer', label: 'Given by', half: true },
-      { name: 'date', label: 'Date', placeholder: 'e.g. 2024', half: true },
+      { name: 'date', label: 'Awarded', type: 'date', half: true },
     ],
   },
   {
@@ -198,7 +210,7 @@ export const SECTIONS = [
     fields: [
       { name: 'name', label: 'Certification' },
       { name: 'issuer', label: 'Issued by', half: true },
-      { name: 'date', label: 'Date', placeholder: 'e.g. Jun 2024', half: true },
+      { name: 'date', label: 'Issued', type: 'date', half: true },
       { name: 'link', label: 'Link to certificate' },
     ],
   },
