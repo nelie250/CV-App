@@ -6,7 +6,7 @@ Write a CV in your browser, see it as you type, and save it as a PDF. Built with
 
 - Live A4 preview
 - Any number of jobs, schools, projects, skill groups and languages, which you can reorder or remove (with undo)
-- Three layouts (Classic, Sidebar, Plain) and five colours
+- Twelve designs and five colours. **Change design** shows your own CV in each one
 - Automatic saving in the browser
 - **Download PDF** opens the print dialog. Choose "Save as PDF" there, and turn off "Headers and footers" if they appear
 - **Save a copy** and **Open a copy** move a CV between browsers or devices as a JSON file
@@ -32,6 +32,6 @@ npm run dev
 - `src/cv/model.js`: cleaning, validating and formatting CV data
 - `src/cv/useCv.js`: state, undo and saving
 - `src/components/`: the editor, toolbar and CV sheet
-- `src/styles/`: `app.css` (interface), `sheet.css` (the CV), `print.css` (PDF output)
+- `src/styles/`: `app.css` (interface), `sheet.css` (the CV), `designs.css` (the twelve designs), `print.css` (PDF output)
 
-To add a field, add it to `schema.js`, then show it in `src/components/CvSheet.jsx`.
+To add a field, add it to `schema.js`, then show it in `src/components/CvSheet.jsx`. To add a design, add it to `TEMPLATES` in `schema.js`, then style it in `designs.css`.
